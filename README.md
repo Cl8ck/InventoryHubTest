@@ -87,6 +87,8 @@ The root `render.yaml` Blueprint creates two Docker web services: an Nginx-hoste
 
 The client API URL defaults to `https://inventoryhub-api.onrender.com/` in `render.yaml`. If Render assigns the API a different hostname, update `API_BASE_URL` there and redeploy the client. The API's allowed CORS origin is read from the client service's Render hostname.
 
+The GitHub Actions workflow at `.github/workflows/deploy-render.yml` builds the solution on pushes to `main`, then triggers a Render deployment for both services. After creating the Blueprint, create a deploy hook for each Render service and add their URLs as the GitHub repository Actions secrets `RENDER_API_DEPLOY_HOOK` and `RENDER_CLIENT_DEPLOY_HOOK`. The Blueprint disables Render's automatic deploys so deployments run through this workflow.
+
 The app uses in-memory session storage rather than a database, so product changes are temporary and can be lost when the API restarts or the session expires. Render's free web services may also spin down when idle. Use persistent database and session storage before relying on this for durable inventory.
 
 ## GitHub Copilot assistance

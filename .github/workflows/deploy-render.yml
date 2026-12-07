@@ -1,0 +1,51 @@
+name: Build and Deploy to Render
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore InventoryHubTest.slnx
+
+      - name: Build solution
+        run: dotnet build InventoryHubTest.slnx --configuration Release --no-restore
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Render deploy hook secrets
+        env:
+          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          RENDER_CLIENT_DEPLOY_HOOK: ${{ secrets.RENDER_CLIENT_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_API_DEPLOY_HOOK" || { echo "Missing RENDER_API_DEPLOY_HOOK secret."; exit 1; }
+          test -n "$RENDER_CLIENT_DEPLOY_HOOK" || { echo "Missing RENDER_CLIENT_DEPLOY_HOOK secret."; exit 1; }
+
+      - name: Trigger API deployment
+        env:
+          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$RENDER_API_DEPLOY_HOOK" --output /dev/null
+
+      - name: Trigger client deployment
+        env:
+          RENDER_CLIENT_DEPLOY_HOOK: ${{ secrets.RENDER_CLIENT_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$RENDER_CLIENT_DEPLOY_HOOK" --output /dev/null

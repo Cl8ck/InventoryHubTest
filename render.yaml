@@ -6,6 +6,7 @@ services:
     dockerfilePath: ./Server/Dockerfile
     dockerContext: .
     healthCheckPath: /api/products
+    autoDeployTrigger: off
     envVars:
       - key: ASPNETCORE_URLS
         value: http://0.0.0.0:10000
@@ -22,6 +23,7 @@ services:
     dockerfilePath: ./Client/Dockerfile
     dockerContext: .
     healthCheckPath: /
+    autoDeployTrigger: off
     envVars:
       - key: API_BASE_URL
         value: https://inventoryhub-api.onrender.com/
