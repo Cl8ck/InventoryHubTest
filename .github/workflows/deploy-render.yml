@@ -34,18 +34,11 @@ jobs:
     steps:
       - name: Verify Render deploy hook secrets
         env:
-          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
-          RENDER_CLIENT_DEPLOY_HOOK: ${{ secrets.RENDER_CLIENT_DEPLOY_HOOK }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          test -n "$RENDER_API_DEPLOY_HOOK" || { echo "Missing RENDER_API_DEPLOY_HOOK secret."; exit 1; }
-          test -n "$RENDER_CLIENT_DEPLOY_HOOK" || { echo "Missing RENDER_CLIENT_DEPLOY_HOOK secret."; exit 1; }
+          test -n "$RENDER_DEPLOY_HOOK" || { echo "Missing RENDER_DEPLOY_HOOK secret."; exit 1; }
 
-      - name: Trigger API deployment
+      - name: Trigger Render deployment
         env:
-          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error --request POST "$RENDER_API_DEPLOY_HOOK" --output /dev/null
-
-      - name: Trigger client deployment
-        env:
-          RENDER_CLIENT_DEPLOY_HOOK: ${{ secrets.RENDER_CLIENT_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error --request POST "$RENDER_CLIENT_DEPLOY_HOOK" --output /dev/null
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK" --output /dev/null

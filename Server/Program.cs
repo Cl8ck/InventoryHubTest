@@ -1,13 +1,10 @@
-using Server.Components;
 using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -25,14 +22,6 @@ builder.Services.AddSession(options =>
 builder.Services.AddScoped<IProductService, ProductService>();
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? [];
-var allowedOriginHost = builder.Configuration["Cors:AllowedOriginHost"];
-if (!string.IsNullOrWhiteSpace(allowedOriginHost))
-{
-    var allowedOrigin = Uri.TryCreate(allowedOriginHost, UriKind.Absolute, out var parsedOrigin)
-        ? parsedOrigin.GetLeftPart(UriPartial.Authority)
-        : $"https://{allowedOriginHost.TrimEnd('/')}";
-    allowedOrigins = [.. allowedOrigins, allowedOrigin];
-}
 
 builder.Services.AddCors(options =>
 {
@@ -55,20 +44,18 @@ if (app.Environment.IsDevelopment())
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseExceptionHandler();
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 app.UseCors("Client");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseSession();
 
-app.UseAntiforgery();
-
 app.MapControllers();
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();

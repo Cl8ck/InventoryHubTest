@@ -16,7 +16,7 @@ InventoryHub is a small full-stack inventory application built as a Coursera tes
 | Project | Purpose |
 | --- | --- |
 | `Client` | Blazor WebAssembly user interface. Product list is at `/products`, add form at `/products/add`, modify page at `/products/modify`, and delete page at `/products/delete`. |
-| `Server` | ASP.NET Core API and server-side session storage. |
+| `Server` | ASP.NET Core API, serves the published client, and provides session storage. |
 | `Shared` | Product, category, and product-creation request models used by both projects. |
 
 ## Requirements
@@ -83,11 +83,9 @@ Product additions, modifications, and deletions are stored in ASP.NET Core's in-
 
 ## Deploy to Render
 
-The root `render.yaml` Blueprint creates two Docker web services: an Nginx-hosted Blazor WebAssembly client and the ASP.NET Core API. In Render, create a new Blueprint from this repository and apply the configuration.
+The root `render.yaml` Blueprint creates one Docker web service. The ASP.NET Core server hosts both the Blazor WebAssembly client and the API from the same origin. In Render, apply the updated Blueprint; it keeps the existing `inventoryhub-api` service name. Once the combined service is healthy, remove the old `inventoryhub-client` service if it remains.
 
-The client API URL defaults to `https://inventoryhub-api.onrender.com/` in `render.yaml`. If Render assigns the API a different hostname, update `API_BASE_URL` there and redeploy the client. The API's allowed CORS origin is read from the client service's Render hostname.
-
-The GitHub Actions workflow at `.github/workflows/deploy-render.yml` builds the solution on pushes to `main`, then triggers a Render deployment for both services. After creating the Blueprint, create a deploy hook for each Render service and add their URLs as the GitHub repository Actions secrets `RENDER_API_DEPLOY_HOOK` and `RENDER_CLIENT_DEPLOY_HOOK`. The Blueprint disables Render's automatic deploys so deployments run through this workflow.
+The GitHub Actions workflow at `.github/workflows/deploy-render.yml` builds the solution on pushes to `main`, then triggers the Render deployment. Create a deploy hook for the web service and add its URL as the GitHub repository Actions secret `RENDER_DEPLOY_HOOK`; the old API/client hook secrets are no longer used. The Blueprint disables Render's automatic deploys so deployments run through this workflow.
 
 The app uses in-memory session storage rather than a database, so product changes are temporary and can be lost when the API restarts or the session expires. Render's free web services may also spin down when idle. Use persistent database and session storage before relying on this for durable inventory.
 

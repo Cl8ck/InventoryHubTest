@@ -6,8 +6,10 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-var apiBaseAddress = builder.Configuration["ApiBaseUrl"]
-    ?? throw new InvalidOperationException("ApiBaseUrl must be configured for the client.");
-builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(apiBaseAddress) });
+var configuredApiBaseAddress = builder.Configuration["ApiBaseUrl"];
+var apiBaseAddress = string.IsNullOrWhiteSpace(configuredApiBaseAddress)
+    ? new Uri(builder.HostEnvironment.BaseAddress)
+    : new Uri(new Uri(builder.HostEnvironment.BaseAddress), configuredApiBaseAddress);
+builder.Services.AddScoped(_ => new HttpClient { BaseAddress = apiBaseAddress });
 
 await builder.Build().RunAsync();
