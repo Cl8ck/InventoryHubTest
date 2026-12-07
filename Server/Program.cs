@@ -23,12 +23,21 @@ builder.Services.AddSession(options =>
         : CookieSecurePolicy.Always;
 });
 builder.Services.AddScoped<IProductService, ProductService>();
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? [];
+var allowedOriginHost = builder.Configuration["Cors:AllowedOriginHost"];
+if (!string.IsNullOrWhiteSpace(allowedOriginHost))
+{
+    var allowedOrigin = Uri.TryCreate(allowedOriginHost, UriKind.Absolute, out var parsedOrigin)
+        ? parsedOrigin.GetLeftPart(UriPartial.Authority)
+        : $"https://{allowedOriginHost.TrimEnd('/')}";
+    allowedOrigins = [.. allowedOrigins, allowedOrigin];
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Client", policy =>
     {
-        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-            ?? [];
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: inventoryhub-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/products
+    envVars:
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: Cors__AllowedOriginHost
+        fromService:
+          type: web
+          name: inventoryhub-client
+          property: host
+
+  - type: web
+    name: inventoryhub-client
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Client/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: API_BASE_URL
+        value: https://inventoryhub-api.onrender.com/

@@ -6,15 +6,16 @@ InventoryHub is a small full-stack inventory application built as a Coursera tes
 
 - View products with their name, price, stock count, and nested category.
 - Add a product with a name, price, stock count, and category.
+- Modify or delete products in the current session.
 - Validate product input: names and categories must not be blank, price must be between `0.01` and `999999.99`, and stock cannot be negative.
-- Keep newly added products in the current server session so they appear in that session's product list.
+- Keep product additions, modifications, and deletions in the current server session.
 - Share product and category models between the client and server.
 
 ## Project structure
 
 | Project | Purpose |
 | --- | --- |
-| `Client` | Blazor WebAssembly user interface. Product list is at `/products`; the add-product form is at `/products/add`. |
+| `Client` | Blazor WebAssembly user interface. Product list is at `/products`, add form at `/products/add`, modify page at `/products/modify`, and delete page at `/products/delete`. |
 | `Server` | ASP.NET Core API and server-side session storage. |
 | `Shared` | Product, category, and product-creation request models used by both projects. |
 
@@ -36,7 +37,7 @@ The API listens at `http://localhost:5220`. In a second terminal, start the Blaz
 dotnet run --project Client/Client.csproj --launch-profile http
 ```
 
-Open `http://localhost:5136`. Use **Product List** to view products or **Add Product** to create one. The client API URL is configured in `Client/wwwroot/appsettings.json`; development CORS origins are configured in `Server/appsettings.Development.json`.
+Open `http://localhost:5136`. Use **Product List**, **Add Product**, **Modify Products**, and **Delete Products** to manage inventory. The client API URL is configured in `Client/wwwroot/appsettings.json`; development CORS origins are configured in `Server/appsettings.Development.json`.
 
 ## Product API
 
@@ -60,6 +61,8 @@ The API returns product data in this shape:
 | `GET` | `/api/products` | List the default products and products added in the current session. |
 | `GET` | `/api/products/{id}` | Get a product by ID; returns `404` when it is not found. |
 | `POST` | `/api/products` | Add a product to the current session; returns `201 Created`. Invalid input returns `400 Bad Request`. |
+| `PUT` | `/api/products/{id}` | Modify a product in the current session; returns `404` when it is not found. Invalid input returns `400 Bad Request`. |
+| `DELETE` | `/api/products/{id}` | Delete a product from the current session; returns `404` when it is not found. |
 
 Example create request:
 
@@ -76,9 +79,15 @@ Request examples are also available in `Server/Products.http`. In development, t
 
 ## Storage and deployment notes
 
-Products added through the API are stored in ASP.NET Core's in-memory distributed cache and associated with the browser's server-session cookie. They are not saved to a database: added products are lost when the server restarts or the session expires, and they are not shared between sessions.
+Product additions, modifications, and deletions are stored in ASP.NET Core's in-memory distributed cache and associated with the browser's server-session cookie. They are not saved to a database: session changes are lost when the server restarts or the session expires, and are not shared between sessions.
 
-GitHub Pages can host the static Blazor WebAssembly client, but it cannot run this ASP.NET Core API. To deploy the application, host the API separately, set the client's `ApiBaseUrl` to that API's HTTPS address, and configure the API's production CORS origins to allow the published client. Cross-site session cookies may also require additional browser and hosting configuration. The checked-in configuration is for local development, not a production deployment.
+## Deploy to Render
+
+The root `render.yaml` Blueprint creates two Docker web services: an Nginx-hosted Blazor WebAssembly client and the ASP.NET Core API. In Render, create a new Blueprint from this repository and apply the configuration.
+
+The client API URL defaults to `https://inventoryhub-api.onrender.com/` in `render.yaml`. If Render assigns the API a different hostname, update `API_BASE_URL` there and redeploy the client. The API's allowed CORS origin is read from the client service's Render hostname.
+
+The app uses in-memory session storage rather than a database, so product changes are temporary and can be lost when the API restarts or the session expires. Render's free web services may also spin down when idle. Use persistent database and session storage before relying on this for durable inventory.
 
 ## GitHub Copilot assistance
 

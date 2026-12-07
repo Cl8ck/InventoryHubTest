@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "Client",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-n+dHXH6sJegw5aF5Ae1BUc7Sc7PukaX+W883PPqaaqg=",
+    "hash": "sha256-pNGQQN7tNZGLTbI8RJ6YTACtUoC/nL7W/RTPPnMBllA=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.6ilbvndvcf.js"
@@ -1284,8 +1284,8 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Shared.wasm",
-        "name": "Shared.xb94wixokk.wasm",
-        "hash": "sha256-wz/eWwY7dhG+xzkZ7nLqU1QGNp2qXYrdeiHtkkMWunk=",
+        "name": "Shared.kfvv54hwd6.wasm",
+        "hash": "sha256-IIqx+82e69CV2U3w/OuetlOoJUvdx6yDPAf3usHslVs=",
         "cache": "force-cache"
       },
       {
@@ -1296,22 +1296,22 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Client.wasm",
-        "name": "Client.ug3yshlc70.wasm",
-        "hash": "sha256-DhYJXiRAhoU302UK4Ko+ay2mKja7ltuhOg+a8ivnP7U=",
+        "name": "Client.crs1vo9cg1.wasm",
+        "hash": "sha256-KEl+E/xPonOhcCR4oEQ7lwipqSfU/S/kGerAyZ+bghs=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "Shared.pdb",
-        "name": "Shared.gcmpwc0rzs.pdb",
-        "hash": "sha256-oDKmeQ6YWWHJBfBYx6W60zZOF0lrbzRFIqUtUbe73zM=",
+        "name": "Shared.4ff5v0jw8a.pdb",
+        "hash": "sha256-UIxE1CZR7UN6ZJE8MPOXXlzPA0TZsHH1Z0yAPsNOGno=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "Client.pdb",
-        "name": "Client.k1k4d01ybh.pdb",
-        "hash": "sha256-iATtN5qzNrebrG9pX6PHvcE3PqlW145V2/snmfo92TE=",
+        "name": "Client.fz76s7oine.pdb",
+        "hash": "sha256-64VF7WpcBn97nRJ9E9atUTZ8vjc+SK6lddFAHwEKpcs=",
         "cache": "force-cache"
       }
     ],
