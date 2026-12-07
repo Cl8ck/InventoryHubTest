@@ -7,6 +7,8 @@ namespace Server.Services;
 public sealed class ProductService : IProductService
 {
     private const string SessionProductsKey = "InventoryHub.Products";
+    private const string UpdatedProductsKey = "InventoryHub.UpdatedProducts";
+    private const string DeletedProductsKey = "InventoryHub.DeletedProducts";
     private static int _lastProductId = 3;
 
     private static readonly IReadOnlyList<Product> DefaultProducts =
@@ -26,7 +28,7 @@ public sealed class ProductService : IProductService
     public async Task<IReadOnlyList<Product>> GetAllAsync(CancellationToken cancellationToken)
     {
         var session = await GetSessionAsync(cancellationToken);
-        return [.. DefaultProducts, .. ReadSessionProducts(session)];
+        return GetProducts(session);
     }
 
     public async Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -39,7 +41,7 @@ public sealed class ProductService : IProductService
     {
         var session = await GetSessionAsync(cancellationToken);
         var sessionProducts = ReadSessionProducts(session);
-        var products = DefaultProducts.Concat(sessionProducts).ToArray();
+        var products = GetProducts(session);
         var category = products
             .Select(product => product.Category)
             .FirstOrDefault(existingCategory =>
@@ -63,6 +65,60 @@ public sealed class ProductService : IProductService
         return product;
     }
 
+    public async Task<Product?> UpdateAsync(
+        int id,
+        CreateProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var session = await GetSessionAsync(cancellationToken);
+        var products = GetProducts(session);
+        var existingProduct = products.FirstOrDefault(product => product.Id == id);
+        if (existingProduct is null)
+        {
+            return null;
+        }
+
+        var categoryName = request.CategoryName.Trim();
+        var category = products
+            .Select(product => product.Category)
+            .FirstOrDefault(existingCategory =>
+                string.Equals(existingCategory.Name, categoryName, StringComparison.OrdinalIgnoreCase));
+
+        if (category is null)
+        {
+            var categoryId = products.Select(product => product.Category.Id).DefaultIfEmpty(0).Max() + 1;
+            category = new Category(categoryId, categoryName);
+        }
+
+        var updatedProduct = new Product(
+            existingProduct.Id,
+            request.Name.Trim(),
+            request.Price,
+            request.Stock,
+            category);
+
+        var updatedProducts = ReadUpdatedProducts(session);
+        updatedProducts[id] = updatedProduct;
+        session.SetString(UpdatedProductsKey, JsonSerializer.Serialize(updatedProducts));
+        return updatedProduct;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var session = await GetSessionAsync(cancellationToken);
+        var products = ReadSessionProducts(session);
+        var deletedProductIds = ReadDeletedProductIds(session);
+
+        if (!DefaultProducts.Concat(products).Any(product => product.Id == id)
+            || !deletedProductIds.Add(id))
+        {
+            return false;
+        }
+
+        session.SetString(DeletedProductsKey, JsonSerializer.Serialize(deletedProductIds));
+        return true;
+    }
+
     private async Task<ISession> GetSessionAsync(CancellationToken cancellationToken)
     {
         var session = _httpContextAccessor.HttpContext?.Session
@@ -78,5 +134,38 @@ public sealed class ProductService : IProductService
             ? []
             : JsonSerializer.Deserialize<List<Product>>(productsJson)
                 ?? throw new JsonException("The stored session product list is invalid.");
+    }
+
+    private static HashSet<int> ReadDeletedProductIds(ISession session)
+    {
+        var deletedProductsJson = session.GetString(DeletedProductsKey);
+        return deletedProductsJson is null
+            ? []
+            : JsonSerializer.Deserialize<HashSet<int>>(deletedProductsJson)
+                ?? throw new JsonException("The stored deleted product list is invalid.");
+    }
+
+    private static Dictionary<int, Product> ReadUpdatedProducts(ISession session)
+    {
+        var updatedProductsJson = session.GetString(UpdatedProductsKey);
+        return updatedProductsJson is null
+            ? []
+            : JsonSerializer.Deserialize<Dictionary<int, Product>>(updatedProductsJson)
+                ?? throw new JsonException("The stored updated product list is invalid.");
+    }
+
+    private static Product[] GetProducts(ISession session)
+    {
+        var updatedProducts = ReadUpdatedProducts(session);
+        var deletedProductIds = ReadDeletedProductIds(session);
+
+        return
+        [
+            .. DefaultProducts.Concat(ReadSessionProducts(session))
+                .Select(product => updatedProducts.TryGetValue(product.Id, out var updatedProduct)
+                    ? updatedProduct
+                    : product)
+                .Where(product => !deletedProductIds.Contains(product.Id))
+        ];
     }
 }

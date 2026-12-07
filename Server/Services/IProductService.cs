@@ -9,4 +9,8 @@ public interface IProductService
     Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     Task<Product> CreateAsync(CreateProductRequest request, CancellationToken cancellationToken);
+
+    Task<Product?> UpdateAsync(int id, CreateProductRequest request, CancellationToken cancellationToken);
+
+    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
 }

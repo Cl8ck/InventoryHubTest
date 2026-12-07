@@ -1,36 +1,85 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Client</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
-</div>
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
+<div class="nav-menu">
+    <div class="top-row ps-3 navbar navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="">Client</a>
+            <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="products">
-                <span class="bi bi-box-seam-nav-menu" aria-hidden="true"></span> Product List
-            </NavLink>
+    </div>
+
+    <div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+        <nav class="nav flex-column">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="products">
+                    <span class="bi bi-box-seam-nav-menu" aria-hidden="true"></span> Product List
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="products/add">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Add Product
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="products/modify">
+                    <span class="bi bi-pencil-square-nav-menu" aria-hidden="true"></span> Modify Products
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="products/delete">
+                    <span class="bi bi-trash-fill-nav-menu" aria-hidden="true"></span> Delete Products
+                </NavLink>
+            </div>
+        </nav>
+    </div>
+
+    <div class="theme-preference">
+        <div class="theme-preference-title">Change Theme</div>
+        <div class="theme-switch-row">
+            <span class="theme-option @(isDarkTheme ? "active" : null)">Dark</span>
+            <button class="theme-toggle"
+                    type="button"
+                    role="switch"
+                    aria-label="Change theme"
+                    aria-checked="@isDarkTheme"
+                    title="Change Theme"
+                    @onclick="ToggleTheme">
+                <span class="theme-toggle-track" aria-hidden="true">
+                    <span class="theme-toggle-thumb"></span>
+                </span>
+            </button>
+            <span class="theme-option @(!isDarkTheme ? "active" : null)">Light</span>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="products/add">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Add Product
-            </NavLink>
-        </div>
-    </nav>
+    </div>
 </div>
 
 @code {
     private bool collapseNavMenu = true;
+    private bool isDarkTheme;
 
     private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            isDarkTheme = await JS.InvokeAsync<bool>("inventoryHubTheme.isDarkTheme");
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        isDarkTheme = await JS.InvokeAsync<bool>("inventoryHubTheme.toggleTheme");
+    }
 
     private void ToggleNavMenu()
     {

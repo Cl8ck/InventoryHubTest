@@ -1,31 +1,28 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj": {}
+    "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj": {
+    "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj",
+        "projectUniqueName": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj",
         "projectName": "Shared",
-        "projectPath": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj",
-        "packagesPath": "C:\\Users\\Jason Martinez\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Shared\\obj\\",
+        "projectPath": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Shared\\Shared.csproj",
+        "packagesPath": "C:\\Users\\jason\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Shared\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
         ],
         "configFilePaths": [
-          "C:\\Users\\Jason Martinez\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "C:\\Users\\jason\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -45,7 +42,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.300"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
@@ -67,7 +64,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

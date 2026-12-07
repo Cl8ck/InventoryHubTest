@@ -1,22 +1,22 @@
 {
   "version": 2,
-  "dgSpecHash": "xZN4l/eLevA=",
+  "dgSpecHash": "JdpCXYTDwJ8=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
+  "projectFilePath": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Jason Martinez\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.8\\microsoft.aspnetcore.app.internal.assets.10.0.8.nupkg.sha512",
-    "C:\\Users\\Jason Martinez\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.0\\microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
-    "C:\\Users\\Jason Martinez\\.nuget\\packages\\microsoft.aspnetcore.signalr\\1.2.13\\microsoft.aspnetcore.signalr.1.2.13.nupkg.sha512",
-    "C:\\Users\\Jason Martinez\\.nuget\\packages\\microsoft.openapi\\2.7.5\\microsoft.openapi.2.7.5.nupkg.sha512"
+    "C:\\Users\\jason\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.15\\microsoft.aspnetcore.app.internal.assets.10.0.15.nupkg.sha512",
+    "C:\\Users\\jason\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.0\\microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
+    "C:\\Users\\jason\\.nuget\\packages\\microsoft.aspnetcore.signalr\\1.2.13\\microsoft.aspnetcore.signalr.1.2.13.nupkg.sha512",
+    "C:\\Users\\jason\\.nuget\\packages\\microsoft.openapi\\2.7.5\\microsoft.openapi.2.7.5.nupkg.sha512"
   ],
   "logs": [
     {
       "code": "NU1510",
       "level": "Warning",
-      "message": "PackageReference Microsoft.AspNetCore.SignalR no se eliminará. Considere la posibilidad de quitar este paquete de las dependencias, ya que es probable que no sea necesario.",
-      "projectPath": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
+      "message": "PackageReference Microsoft.AspNetCore.SignalR no se eliminará. Este paquete está disponible automáticamente y no es necesario hacer referencia a él explícitamente. Quite el elemento PackageReference.",
+      "projectPath": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\Jason Martinez\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
+      "filePath": "C:\\Users\\jason\\Documents\\GitHub\\InventoryHubTest\\Server\\Server.csproj",
       "libraryId": "Microsoft.AspNetCore.SignalR",
       "targetGraphs": [
         "net10.0"

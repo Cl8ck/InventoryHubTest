@@ -40,4 +40,32 @@ public sealed class ProductsController(IProductService productService) : Control
         var product = await productService.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
+
+    /// <summary>Updates a product in the current session's inventory.</summary>
+    [HttpPut("{id:int}")]
+    [ProducesResponseType<Product>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<Product>> Update(
+        int id,
+        CreateProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var product = await productService.UpdateAsync(id, request, cancellationToken);
+        return product is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Product not found")
+            : Ok(product);
+    }
+
+    /// <summary>Deletes a product from the current session's inventory.</summary>
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var deleted = await productService.DeleteAsync(id, cancellationToken);
+        return deleted
+            ? NoContent()
+            : Problem(statusCode: StatusCodes.Status404NotFound, title: "Product not found");
+    }
 }

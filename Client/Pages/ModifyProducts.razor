@@ -1,0 +1,265 @@
+@page "/products/modify"
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.WebAssembly.Http
+@using Shared.Models
+@inject HttpClient Http
+@inject ILogger<ModifyProducts> Logger
+
+<PageTitle>Modify Products</PageTitle>
+
+<h1>Modify Products</h1>
+
+@if (isLoading)
+{
+    <p role="status">Loading products...</p>
+}
+else if (products is null)
+{
+    <p class="alert alert-danger" role="alert">@errorMessage</p>
+}
+else
+{
+    @if (errorMessage is not null)
+    {
+        <p class="alert alert-danger" role="alert">@errorMessage</p>
+    }
+
+    @if (statusMessage is not null)
+    {
+        <p class="alert alert-success" role="status">@statusMessage</p>
+    }
+
+    @if (productBeingEdited is not null)
+    {
+        <EditForm Model="@editForm" OnValidSubmit="SaveChangesAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <h2 class="h4">Editing @productBeingEdited.Name</h2>
+
+            <div class="mb-3">
+                <label class="form-label" for="modify-product-name">Name</label>
+                <InputText id="modify-product-name" class="form-control" @bind-Value="editForm.Name" />
+                <ValidationMessage For="@(() => editForm.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="modify-product-price">Price</label>
+                <InputNumber id="modify-product-price" class="form-control" @bind-Value="editForm.Price" />
+                <ValidationMessage For="@(() => editForm.Price)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="modify-product-stock">Stock</label>
+                <InputNumber id="modify-product-stock" class="form-control" @bind-Value="editForm.Stock" />
+                <ValidationMessage For="@(() => editForm.Stock)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="modify-product-category">Category</label>
+                <InputText id="modify-product-category" class="form-control" @bind-Value="editForm.CategoryName" />
+                <ValidationMessage For="@(() => editForm.CategoryName)" />
+            </div>
+
+            <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                @(isSaving ? "Saving..." : "Save Changes")
+            </button>
+            <button class="btn btn-secondary ms-2"
+                    type="button"
+                    disabled="@isSaving"
+                    @onclick="CancelEditing">
+                Cancel
+            </button>
+        </EditForm>
+    }
+
+    @if (products.Length == 0)
+    {
+        <p>No products are currently available to modify.</p>
+    }
+    else
+    {
+        <div class="table-responsive mt-4">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in products)
+                    {
+                        <tr>
+                            <td>@product.Name</td>
+                            <td>@product.Price.ToString("C")</td>
+                            <td>@product.Stock</td>
+                            <td>@product.Category.Name</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm"
+                                        type="button"
+                                        disabled="@isSaving"
+                                        @onclick="() => BeginEditing(product)">
+                                    Edit
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private Product[]? products;
+    private Product? productBeingEdited;
+    private EditProductForm editForm = new();
+    private string? errorMessage;
+    private string? statusMessage;
+    private bool isSaving;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "api/products");
+            request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+            using var response = await Http.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+            products = await response.Content.ReadFromJsonAsync<Product[]>()
+                ?? throw new JsonException("The product API returned an empty response.");
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to retrieve products from the API.");
+            errorMessage = "Products could not be loaded. Please try again later.";
+        }
+        catch (JsonException exception)
+        {
+            Logger.LogError(exception, "The product API returned an invalid response.");
+            errorMessage = "The product data could not be read. Please try again later.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void BeginEditing(Product product)
+    {
+        productBeingEdited = product;
+        editForm = new EditProductForm
+        {
+            Name = product.Name,
+            Price = product.Price,
+            Stock = product.Stock,
+            CategoryName = product.Category.Name
+        };
+        errorMessage = null;
+        statusMessage = null;
+    }
+
+    private void CancelEditing()
+    {
+        productBeingEdited = null;
+        errorMessage = null;
+    }
+
+    private async Task SaveChangesAsync()
+    {
+        if (isSaving || productBeingEdited is null)
+        {
+            return;
+        }
+
+        var productId = productBeingEdited.Id;
+        isSaving = true;
+        errorMessage = null;
+        statusMessage = null;
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Put, $"api/products/{productId}")
+            {
+                Content = JsonContent.Create(new CreateProductRequest
+                {
+                    Name = editForm.Name,
+                    Price = editForm.Price,
+                    Stock = editForm.Stock,
+                    CategoryName = editForm.CategoryName
+                })
+            };
+            request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+
+            using var response = await Http.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+            var updatedProduct = await response.Content.ReadFromJsonAsync<Product>()
+                ?? throw new JsonException("The product API returned an empty response.");
+
+            products = products!.Select(product => product.Id == updatedProduct.Id
+                ? updatedProduct
+                : product).ToArray();
+            productBeingEdited = null;
+            statusMessage = $"{updatedProduct.Name} was updated.";
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to update product {ProductId} through the API.", productId);
+            errorMessage = "The product could not be updated. Please try again.";
+        }
+        catch (JsonException exception)
+        {
+            Logger.LogError(exception, "The product API returned an invalid update response.");
+            errorMessage = "The updated product could not be read. Please try again.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private sealed class EditProductForm : IValidatableObject
+    {
+        [Required, StringLength(200)]
+        public string Name { get; set; } = string.Empty;
+
+        public decimal Price { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int Stock { get; set; }
+
+        [Required, StringLength(100)]
+        public string CategoryName { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                yield return new ValidationResult("Name is required.", [nameof(Name)]);
+            }
+
+            if (Price is < 0.01m or > 999999.99m)
+            {
+                yield return new ValidationResult(
+                    "Price must be between 0.01 and 999999.99.",
+                    [nameof(Price)]);
+            }
+
+            if (Stock < 0)
+            {
+                yield return new ValidationResult("Stock cannot be negative.", [nameof(Stock)]);
+            }
+
+            if (string.IsNullOrWhiteSpace(CategoryName))
+            {
+                yield return new ValidationResult("Category is required.", [nameof(CategoryName)]);
+            }
+        }
+    }
+}

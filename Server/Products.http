@@ -19,6 +19,20 @@ Content-Type: application/json
   "categoryName": "Lighting"
 }
 
+### Update a product in the current session
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Wireless Mouse",
+  "price": 31.99,
+  "stock": 40,
+  "categoryName": "Accessories"
+}
+
+### Delete a product from the current session
+DELETE {{baseUrl}}/api/products/1
+
 ### Product not found
 GET {{baseUrl}}/api/products/999
 Accept: application/json

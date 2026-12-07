@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Shared.Models;
 
-/// <summary>Information required to add a product to the inventory.</summary>
+/// <summary>Information used to create or update a product in the inventory.</summary>
 public sealed record CreateProductRequest : IValidatableObject
 {
     /// <summary>Gets the product name.</summary>
