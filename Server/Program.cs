@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,7 +52,12 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("Client");
 app.UseDefaultFiles();
-app.UseStaticFiles();
+var contentTypeProvider = new FileExtensionContentTypeProvider();
+contentTypeProvider.Mappings[".dat"] = "application/octet-stream";
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = contentTypeProvider
+});
 app.UseSession();
 
 app.MapControllers();
